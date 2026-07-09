@@ -8,13 +8,19 @@ app.use(express.json());
 // Serve static files when running locally
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Fallback Nvidia Key provided by the user
-const DEFAULT_NVIDIA_KEY = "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";
-
 // 1. NVIDIA NIM API Proxy (Mistral Large)
 app.post('/api/nvidia', async (req, res) => {
   try {
-    const authHeader = req.headers['authorization'] || `Bearer ${DEFAULT_NVIDIA_KEY}`;
+    // Bring Your Own Key (BYOK) - read from request headers or environment variable
+    const authHeader = req.headers['authorization'] || (process.env.NVIDIA_API_KEY ? `Bearer ${process.env.NVIDIA_API_KEY}` : null);
+    
+    if (!authHeader) {
+      return res.status(401).json({
+        error: true,
+        message: "NVIDIA API Key is missing. Since this is a public/serverless instance, you must configure your own free key in the 'Settings' tab."
+      });
+    }
+
     const payload = req.body;
 
     const response = await axios.post(

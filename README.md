@@ -5,15 +5,24 @@
 [![Integrations](https://img.shields.io/badge/Sync-Notion%20%7C%20Airtable-black?logo=notion&style=flat-square)](https://notion.so)
 [![License](https://img.shields.io/badge/License-MIT-white?style=flat-square&labelColor=black)](LICENSE)
 
-**Clurto** is an production-grade, autonomous multi-agent client onboarding system. It takes a raw client kickoff call transcript, runs a sequential AI employee pipeline to extract structured data, drafts a comprehensive project roadmap brief, and automatically populates Notion and Airtable CRM systems using real, stateless backend APIs.
+**Clurto** is a production-ready, self-hosted open-source alternative to expensive commercial client onboarding platforms like **Content Snare**, **GuideCX**, and **Onboard.io**. 
 
-Built under the **[lakshyabuilds](https://github.com/lakshyabuilds/)** agentic infrastructure collection, Clurto demonstrates how service agencies and developers can eliminate manual onboarding friction and scale intake processes using modern LLM capabilities.
+It runs an autonomous multi-agent pipeline (Intake Parser, Strategy Brief Writer, and CRM Sync Agents) to ingest kickoff transcripts, extract structured client variables, compile detailed scoped project briefs, and populate Notion/Airtable pipelines—all from a single serverless web interface.
+
+![Clurto Grayscale Dashboard Mockup](public/images/dashboard.jpg)
+
+---
+
+## 🚀 Why Clurto?
+
+1. **Zero Recurring SaaS Costs**: Fully self-hosted and free-forever. An open-source alternative to Content Snare ($200+/mo).
+2. **Bring Your Own Key (BYOK)**: Fully compliant with BYOK. API settings are stored privately in your browser's local storage. Your credentials and client records never touch any external backend server.
+3. **Dynamic Database Schema Auto-Discovery**: Bypasses strict schema limitations by dynamically querying Notion and Airtable columns before syncing, mapping fields automatically and ignoring missing ones to prevent `400 Bad Request` errors.
+4. **Stark Grayscale Aesthetic**: High-contrast, premium interface with glassmorphism blur and smooth transitions, supporting instant toggle between Stark Light (black on white) and Stark Dark (white on black) modes.
 
 ---
 
 ## 🎯 The Agentic Pipeline Workflow
-
-Clurto orchestrates three sub-agents in a sequential workflow to process client transcripts client-side and serverless:
 
 ```mermaid
 sequenceDiagram
@@ -54,20 +63,10 @@ sequenceDiagram
 
 ---
 
-## ✨ Features
-
-- **Double-Agent Pipeline**: Powered by NVIDIA NIM Mistral Large 3 (`mistralai/mistral-large-3-675b-instruct-2512`), Clurto runs a sequential multi-agent process to parse transcripts and compile comprehensive project scopes.
-- **Dynamic Database Schema Auto-Discovery**: The Notion sync engine dynamically inspects your database schema before running, mapping titles, selects, numbers, and texts automatically to prevent 400 Bad Request errors.
-- **Privacy-First Local CRM**: All key credentials (NVIDIA, Notion, Airtable) and onboarding clients are saved in your browser's private `localStorage`. Keys are never sent to external servers except through your local proxy.
-- **Stark Grayscale Aesthetic**: High-contrast, premium interface (pure white text on black background for Dark Mode, pure black text on white background for Light Mode) with beautiful glassmorphism blur and animations.
-- **100% Serverless Ready**: Designed to deploy instantly on Vercel's free tier, utilizing a single stateless Express serverless function (`api/index.js`) to secure API tokens and bypass CORS.
-
----
-
 ## 🛠️ Tech Stack
 
 - **Frontend**: Vanilla HTML5, JavaScript (ES6+), Custom Grayscale CSS3, Lucide Icons
-- **Backend API**: Node.js, Express, Axios (CORS Bypass & API Proxying)
+- **Backend API Proxy**: Node.js, Express, Axios (CORS Bypass & Key Security)
 - **Deployment**: Vercel Serverless Functions (`vercel.json`)
 - **LLM Endpoint**: NVIDIA NIM API (Mistral Large 3)
 
@@ -111,11 +110,14 @@ Clurto is ready to deploy serverless on Vercel:
 All credentials are saved locally inside your browser, keeping your keys private.
 
 ### 1. NVIDIA NIM (Mistral Large)
-Clurto comes pre-configured with a free-forever NVIDIA developer key to let you test it instantly.
-- If you wish to use your own key, register for a free account at [NVIDIA NIM](https://build.nvidia.com) and paste your token in the settings.
+1. Go to the [NVIDIA Build Portal](https://build.nvidia.com).
+2. Sign up for a free developer account (includes free API credits).
+3. Select the **Mistral Large 3** model from the list.
+4. Click **Get API Key** in the upper right.
+5. Copy the key and paste it under the **Settings** tab in Clurto.
 
 ### 2. Notion Integration
-Connect Clurto to Notion to generate rich brief documents inside your workspace:
+Connect Clurto to Notion to generate rich brief documents inside your database:
 1. Go to [Notion My Integrations](https://www.notion.so/my-integrations) and click **Create new integration**. Save your **Secret Token** (starts with `secret_...` or `ntn_...`).
 2. Create an inline or full-page database in Notion with columns matching these types:
    - **Company** (Title - the main default column)
@@ -156,5 +158,11 @@ To populate rows in your pipeline bases:
 
 ---
 
-## 📝 License
-This project is licensed under the MIT License. Feel free to use and adapt it for your client projects.
+## 👥 Open Source Community
+
+Clurto is community-driven. Check out our open-source templates and policy docs:
+
+- **[Code of Conduct](CODE_OF_CONDUCT.md)**: Details community pledges and enforcement.
+- **[Contributing Guide](CONTRIBUTING.md)**: Setup, branch conventions, and PR requirements.
+- **[Security Policy](SECURITY.md)**: Instructions for reporting vulnerabilities safely.
+- **[MIT License](LICENSE)**: Permissive open source software licensing.
