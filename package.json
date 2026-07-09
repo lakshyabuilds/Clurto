@@ -1,0 +1,30 @@
+{
+  "name": "clurto",
+  "version": "1.0.0",
+  "description": "Clurto: Client Onboarding AI Employee",
+  "main": "api/index.js",
+  "scripts": {
+    "start": "node api/index.js",
+    "dev": "node api/index.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "crm",
+    "onboarding",
+    "notion",
+    "airtable",
+    "mistral",
+    "nvidia",
+    "vercel"
+  ],
+  "author": "",
+  "license": "MIT"
+}

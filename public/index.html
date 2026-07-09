@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clurto - AI Onboarding Employee</title>
+  <meta name="description" content="Automate intake processing, project briefs, and CRM sync using Clurto, the ultimate AI Onboarding Employee.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar glass-panel">
+      <div class="sidebar-header">
+        <div class="logo-wrapper">
+          <i data-lucide="cpu" class="logo-icon"></i>
+          <span class="logo-text">Clurto</span>
+        </div>
+        <span class="sidebar-subtitle">AI Onboarding Employee</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button id="nav-dashboard" class="nav-item active" onclick="switchTab('dashboard')">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button id="nav-intake" class="nav-item" onclick="switchTab('intake')">
+          <i data-lucide="user-plus"></i>
+          <span>Onboard Client</span>
+        </button>
+        <button id="nav-crm" class="nav-item" onclick="switchTab('crm')">
+          <i data-lucide="database"></i>
+          <span>Client CRM</span>
+        </button>
+        <button id="nav-guide" class="nav-item" onclick="switchTab('guide')">
+          <i data-lucide="help-circle"></i>
+          <span>Setup Guide</span>
+        </button>
+        <button id="nav-settings" class="nav-item" onclick="switchTab('settings')">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Theme">
+          <i data-lucide="sun" id="theme-icon-light" class="hidden"></i>
+          <i data-lucide="moon" id="theme-icon-dark"></i>
+          <span id="theme-toggle-text">Dark Mode</span>
+        </button>
+
+        <div class="integration-status">
+          <div class="status-item">
+            <span class="status-dot" id="status-nvidia-dot"></span>
+            <span>NVIDIA AI</span>
+          </div>
+          <div class="status-item">
+            <span class="status-dot" id="status-notion-dot"></span>
+            <span>Notion</span>
+          </div>
+          <div class="status-item">
+            <span class="status-dot" id="status-airtable-dot"></span>
+            <span>Airtable</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="app-main">
+      
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab-content active">
+        <header class="main-header">
+          <h1 class="main-title">Operations Control</h1>
+          <p class="main-desc">Manage active client onboardings and agent performance statistics.</p>
+        </header>
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card glass-panel animate-fade-in">
+            <div class="metric-header">
+              <span class="metric-title">Onboarded Clients</span>
+              <i data-lucide="users"></i>
+            </div>
+            <span class="metric-value" id="metric-clients-count">0</span>
+            <span class="metric-sub">Stored in local CRM database</span>
+          </div>
+
+          <div class="metric-card glass-panel animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="metric-header">
+              <span class="metric-title">Notion Synced</span>
+              <i data-lucide="check-square"></i>
+            </div>
+            <span class="metric-value" id="metric-notion-count">0</span>
+            <span class="metric-sub">Synced via active integrations</span>
+          </div>
+
+          <div class="metric-card glass-panel animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="metric-header">
+              <span class="metric-title">Airtable Synced</span>
+              <i data-lucide="columns"></i>
+            </div>
+            <span class="metric-value" id="metric-airtable-count">0</span>
+            <span class="metric-sub">Pushed to agency boards</span>
+          </div>
+
+          <div class="metric-card glass-panel animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="metric-header">
+              <span class="metric-title">Manual Hours Saved</span>
+              <i data-lucide="clock"></i>
+            </div>
+            <span class="metric-value" id="metric-hours-saved">0.0</span>
+            <span class="metric-sub">Based on ~2.5h per intake</span>
+          </div>
+        </div>
+
+        <div class="dashboard-details">
+          <!-- Recent Clients -->
+          <div class="detail-section glass-panel">
+            <h3 class="section-title">Recent Onboardings</h3>
+            <div class="table-container">
+              <table class="crm-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Contact</th>
+                    <th>Project Type</th>
+                    <th>Budget</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-recent-tbody">
+                  <tr>
+                    <td colspan="5" class="empty-state">No clients onboarded yet. Proceed to 'Onboard Client' tab.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Active Tasks / Agent System -->
+          <div class="detail-section glass-panel">
+            <h3 class="section-title">AI Employee Operations</h3>
+            <ul class="agent-features">
+              <li>
+                <i data-lucide="check-circle-2" class="feature-active"></i>
+                <div class="feature-info">
+                  <strong>Intake Parsing Agent</strong>
+                  <span>Mistral Large 3 extracts contact, financial, and requirement fields.</span>
+                </div>
+              </li>
+              <li>
+                <i data-lucide="check-circle-2" class="feature-active"></i>
+                <div class="feature-info">
+                  <strong>Brief Strategy Agent</strong>
+                  <span>Generates comprehensive scoped briefs with deliverables and phases.</span>
+                </div>
+              </li>
+              <li>
+                <i data-lucide="check-circle-2" class="feature-active"></i>
+                <div class="feature-info">
+                  <strong>API Sync Agent</strong>
+                  <span>Connects to Notion Databases and Airtable bases serverless.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONBOARD CLIENT (INTAKE) TAB -->
+      <section id="tab-intake" class="tab-content">
+        <header class="main-header">
+          <h1 class="main-title">Client Intake Processor</h1>
+          <p class="main-desc">Input a call transcript to launch Clurto's multi-agent data-extraction and brief-writing workflow.</p>
+        </header>
+
+        <!-- Intake Screen (Pre-processing) -->
+        <div class="intake-grid" id="intake-input-section">
+          <!-- Left Panel: Input -->
+          <div class="intake-panel glass-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Call Transcript Intake</h3>
+              <select id="preset-selector" class="preset-select" onchange="loadPresetTranscript()">
+                <option value="">-- Choose Test Case --</option>
+                <option value="aura-web">Aura Wellness (Brand & Web Redesign)</option>
+                <option value="devsprint-mvp">DevSprint Tech (AI Scrum SaaS MVP)</option>
+                <option value="zenith-marketing">Zenith Threads (Marketing Setup)</option>
+              </select>
+            </div>
+            
+            <textarea id="transcript-input" placeholder="Paste call transcript here... Include client details, project description, timeline, budget constraints, pain points, etc." class="transcript-textarea"></textarea>
+            
+            <div class="action-bar">
+              <button id="run-agent-btn" class="action-btn-primary" onclick="startOnboardingAgent()">
+                <i data-lucide="play"></i>
+                <span>Run AI Employee</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Panel: Agent Live Trace Console -->
+          <div class="intake-panel glass-panel">
+            <h3 class="panel-title">Agent Console</h3>
+            <div class="agent-console" id="agent-console">
+              <div class="console-placeholder">
+                <i data-lucide="terminal" class="placeholder-icon animate-pulse"></i>
+                <p>Waiting for transcript input. Click "Run AI Employee" to launch the intake agents.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Review Screen (Post-processing, hidden by default) -->
+        <div class="review-layout hidden" id="intake-review-section">
+          <div class="review-header">
+            <h3 class="review-title">Verify Client Profile & Draft Brief</h3>
+            <div class="review-actions">
+              <button class="action-btn-secondary" onclick="resetIntake()">
+                <i data-lucide="arrow-left"></i>
+                <span>Start New Onboarding</span>
+              </button>
+              <button class="action-btn-primary" onclick="saveActiveClientToCRM()">
+                <i data-lucide="save"></i>
+                <span>Save to CRM Database</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="review-grid">
+            <!-- Left Pane: Extracted CRM Data Form -->
+            <div class="review-panel glass-panel">
+              <h4 class="panel-subtitle">Extracted CRM Fields</h4>
+              <form id="crm-review-form" class="review-form">
+                <div class="form-group">
+                  <label for="review-company">Company Name</label>
+                  <input type="text" id="review-company" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="review-client">Client Name</label>
+                    <input type="text" id="review-client" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="review-type">Project Type</label>
+                    <input type="text" id="review-type" placeholder="e.g. Web App Development">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="review-email">Email Address</label>
+                    <input type="email" id="review-email">
+                  </div>
+                  <div class="form-group">
+                    <label for="review-phone">Phone Number</label>
+                    <input type="text" id="review-phone">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="review-budget">Budget</label>
+                    <input type="text" id="review-budget">
+                  </div>
+                  <div class="form-group">
+                    <label for="review-timeline">Timeline</label>
+                    <input type="text" id="review-timeline">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Pain Points (One per line)</label>
+                  <textarea id="review-pain-points" class="form-textarea-small"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>Core Requirements (One per line)</label>
+                  <textarea id="review-requirements" class="form-textarea-small"></textarea>
+                </div>
+
+                <div class="form-group missing-info-group">
+                  <label>Missing Information / Action Items (One per line)</label>
+                  <textarea id="review-missing" class="form-textarea-small" placeholder="AI flagged items requiring follow-up"></textarea>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Pane: Generated Scoped Brief -->
+            <div class="review-panel glass-panel">
+              <div class="brief-header">
+                <h4 class="panel-subtitle">Generated Project Brief (Markdown)</h4>
+                <div class="brief-actions">
+                  <button class="icon-btn" onclick="copyBriefToClipboard()" title="Copy Markdown to Clipboard">
+                    <i data-lucide="copy" id="brief-copy-icon"></i>
+                  </button>
+                </div>
+              </div>
+              <textarea id="review-brief" class="brief-textarea-editable"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLIENT CRM TAB -->
+      <section id="tab-crm" class="tab-content">
+        <header class="main-header">
+          <h1 class="main-title">Client Directory & Sync Hub</h1>
+          <p class="main-desc">Manage all locally stored clients, view generated briefs, and trigger real-time synchronization with Notion or Airtable databases.</p>
+        </header>
+
+        <div class="crm-table-wrapper glass-panel">
+          <div class="table-actions">
+            <h3 class="section-title">Onboarded Clients</h3>
+            <button class="action-btn-secondary" onclick="exportCRMBackup()">
+              <i data-lucide="download"></i>
+              <span>Export Backup</span>
+            </button>
+          </div>
+          <div class="table-container">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Client Contact</th>
+                  <th>Project Details</th>
+                  <th>Budget / Timeline</th>
+                  <th>Sync Targets</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="crm-database-tbody">
+                <tr>
+                  <td colspan="6" class="empty-state">No clients onboarded.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETUP GUIDE TAB -->
+      <section id="tab-guide" class="tab-content">
+        <header class="main-header">
+          <h1 class="main-title">Setup Guide</h1>
+          <p class="main-desc">Learn how to configure integrations and retrieve database credentials like Notion and Airtable keys.</p>
+        </header>
+
+        <div class="settings-grid">
+          <!-- Guide: Nvidia -->
+          <div class="settings-card glass-panel">
+            <div class="integration-logo">
+              <i data-lucide="cpu" class="setting-logo-icon"></i>
+              <h3 class="settings-card-title">1. Nvidia NIM Token</h3>
+            </div>
+            <div style="font-size: 0.9rem; line-height: 1.6; display: flex; flex-direction: column; gap: 0.75rem;">
+              <p>Clurto uses the NVIDIA NIM Mistral Large model to parse transcripts and write project briefs.</p>
+              <p><strong>Steps to obtain key:</strong></p>
+              <ol style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                <li>Go to the <a href="https://build.nvidia.com" target="_blank" style="color: var(--text-color); font-weight:600;">NVIDIA Build Portal</a>.</li>
+                <li>Sign up for a free developer account (you'll receive free API credits).</li>
+                <li>Select the <strong>Mistral Large 3</strong> model from the list.</li>
+                <li>Click <strong>Get API Key</strong> in the upper right.</li>
+                <li>Copy the key and paste it under the <strong>Settings</strong> tab in Clurto.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Guide: Notion -->
+          <div class="settings-card glass-panel">
+            <div class="integration-logo">
+              <i data-lucide="check-square" class="setting-logo-icon"></i>
+              <h3 class="settings-card-title">2. Notion Database & Key</h3>
+            </div>
+            <div style="font-size: 0.9rem; line-height: 1.6; display: flex; flex-direction: column; gap: 0.75rem;">
+              <p><strong>Step A: Create Integration Token</strong></p>
+              <ol style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem;">
+                <li>Visit <a href="https://www.notion.so/my-integrations" target="_blank" style="color: var(--text-color); font-weight:600;">Notion My Integrations</a>.</li>
+                <li>Click <strong>+ New integration</strong>. Name it "Clurto CRM" and click Submit.</li>
+                <li>Copy the <strong>Internal Integration Secret</strong> (starts with <code>secret_...</code>).</li>
+              </ol>
+              
+              <p><strong>Step B: Setup Database & Find ID</strong></p>
+              <ol style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem;">
+                <li>Create an inline database in Notion (type <code>/database</code>).</li>
+                <li>Add these exact columns matching their types:
+                  <ul style="margin-left: 1rem; margin-top: 0.2rem; list-style-type: square; font-size: 0.85rem;">
+                    <li><strong>Company</strong> (Title / Name)</li>
+                    <li><strong>Client Name</strong> (Text)</li>
+                    <li><strong>Email</strong> (Email)</li>
+                    <li><strong>Phone</strong> (Phone)</li>
+                    <li><strong>Budget</strong> (Text)</li>
+                    <li><strong>Timeline</strong> (Text)</li>
+                    <li><strong>Project Type</strong> (Select)</li>
+                    <li><strong>Status</strong> (Select)</li>
+                  </ul>
+                </li>
+                <li>Open the database full page. Look at the URL:
+                  <code style="display:block; font-size:0.75rem; background:var(--input-bg); border:1px solid var(--border-color); padding:0.4rem; border-radius:4px; margin-top:0.3rem; word-break:break-all;">https://notion.so/workspace/DATABASE_ID?v=...</code>
+                  The <strong>Database ID</strong> is the 32-character code after the workspace name and slash, and before the question mark.
+                </li>
+                <li>Grant permission: Click the <code>...</code> on your database page -> <strong>Add connections</strong> -> search and select <strong>Clurto CRM</strong>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Guide: Airtable -->
+          <div class="settings-card glass-panel">
+            <div class="integration-logo">
+              <i data-lucide="columns" class="setting-logo-icon"></i>
+              <h3 class="settings-card-title">3. Airtable CRM Connection</h3>
+            </div>
+            <div style="font-size: 0.9rem; line-height: 1.6; display: flex; flex-direction: column; gap: 0.75rem;">
+              <p><strong>Step A: Get Personal Access Token (PAT)</strong></p>
+              <ol style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem;">
+                <li>Visit the <a href="https://airtable.com/create/tokens" target="_blank" style="color: var(--text-color); font-weight:600;">Airtable Token Creator</a>.</li>
+                <li>Click <strong>Create Token</strong>. Name it "Clurto Onboarding".</li>
+                <li>Select scopes: <code>data.records:read</code> and <code>data.records:write</code>.</li>
+                <li>Give it access to your target Base, click Create, and copy the token.</li>
+              </ol>
+
+              <p><strong>Step B: Base ID & Table Setup</strong></p>
+              <ol style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem;">
+                <li>Create a table named "Clients" in your Airtable base.</li>
+                <li>Add columns with these exact text headers:
+                  <ul style="margin-left: 1rem; margin-top: 0.2rem; list-style-type: square; font-size: 0.85rem; display:grid; grid-template-columns:1fr 1fr; gap:0.1rem;">
+                    <li><code>Company Name</code></li>
+                    <li><code>Client Name</code></li>
+                    <li><code>Email</code></li>
+                    <li><code>Phone</code></li>
+                    <li><code>Budget</code></li>
+                    <li><code>Timeline</code></li>
+                    <li><code>Project Type</code></li>
+                    <li><code>Pain Points</code></li>
+                    <li><code>Requirements</code></li>
+                    <li><code>Brief</code></li>
+                    <li><code>Status</code></li>
+                  </ul>
+                </li>
+                <li>Find your <strong>Base ID</strong> (starts with <code>app...</code>) by selecting your Base at <a href="https://airtable.com/api" target="_blank" style="color: var(--text-color); font-weight:600;">airtable.com/api</a>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTEGRATION SETTINGS TAB -->
+      <section id="tab-settings" class="tab-content">
+        <header class="main-header">
+          <h1 class="main-title">Integration Hub</h1>
+          <p class="main-desc">Connect Clurto to your active service platforms. Settings are securely stored in your browser's local storage.</p>
+        </header>
+
+        <div class="settings-grid">
+          <!-- NVIDIA NIM Settings -->
+          <div class="settings-card glass-panel">
+            <div class="integration-logo">
+              <i data-lucide="cpu" class="setting-logo-icon"></i>
+              <h3 class="settings-card-title">NVIDIA NIM (Mistral Large)</h3>
+            </div>
+            <p class="setting-description">Required for client detail extraction and Markdown project brief compilation.</p>
+            <div class="form-group">
+              <label for="settings-nvidia-key">API Personal Token</label>
+              <input type="password" id="settings-nvidia-key" placeholder="nvapi-..." class="setting-input">
+              <span class="input-tip">Leave blank to use default provided token.</span>
+            </div>
+            <div class="settings-action">
+              <button class="action-btn-secondary" onclick="testNvidiaConnection()">
+                <i data-lucide="refresh-cw" id="btn-test-nvidia-icon"></i>
+                <span>Test Connection</span>
+              </button>
+              <span id="test-nvidia-result" class="test-badge badge-pending hidden">Testing...</span>
+            </div>
+          </div>
+
+          <!-- Notion CRM Settings -->
+          <div class="settings-card glass-panel">
+            <div class="integration-logo">
+              <i data-lucide="check-square" class="setting-logo-icon"></i>
+              <h3 class="settings-card-title">Notion Integration</h3>
+            </div>
+            <p class="setting-description">Automatically logs the onboarded company profiles and adds generated project briefs inside a custom database.</p>
+            <div class="form-group">
+              <label for="settings-notion-token">Internal Integration Token</label>
+              <input type="password" id="settings-notion-token" placeholder="secret_..." class="setting-input">
+            </div>
+            <div class="form-group">
+              <label for="settings-notion-db">Notion Database ID</label>
+              <input type="text" id="settings-notion-db" placeholder="32-character string" class="setting-input">
+              <span class="input-tip">Found in your Notion URL. Make sure the Integration is connected to this database page!</span>
+            </div>
+            <div class="settings-action">
+              <button class="action-btn-secondary" onclick="testNotionConnection()">
+                <i data-lucide="refresh-cw" id="btn-test-notion-icon"></i>
+                <span>Test Connection</span>
+              </button>
+              <span id="test-notion-result" class="test-badge badge-pending hidden">Testing...</span>
+            </div>
+          </div>
+
+          <!-- Airtable CRM Settings -->
+          <div class="settings-card glass-panel">
+            <div class="integration-logo">
+              <i data-lucide="columns" class="setting-logo-icon"></i>
+              <h3 class="settings-card-title">Airtable CRM Connection</h3>
+            </div>
+            <p class="setting-description">Creates individual rows mapping structured fields (Contact details, Budgets, Timelines) for team onboarding pipelines.</p>
+            <div class="form-group">
+              <label for="settings-airtable-token">Personal Access Token (PAT)</label>
+              <input type="password" id="settings-airtable-token" placeholder="pat..." class="setting-input">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="settings-airtable-base">Base ID</label>
+                <input type="text" id="settings-airtable-base" placeholder="app..." class="setting-input">
+              </div>
+              <div class="form-group">
+                <label for="settings-airtable-table">Table Name</label>
+                <input type="text" id="settings-airtable-table" placeholder="e.g. Clients" class="setting-input">
+              </div>
+            </div>
+            <div class="settings-action">
+              <button class="action-btn-secondary" onclick="testAirtableConnection()">
+                <i data-lucide="refresh-cw" id="btn-test-airtable-icon"></i>
+                <span>Test Connection</span>
+              </button>
+              <span id="test-airtable-result" class="test-badge badge-pending hidden">Testing...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-save-bar glass-panel">
+          <span class="save-status-text" id="settings-status">All changes saved automatically.</span>
+          <button class="action-btn-primary" onclick="saveSettings()">
+            <i data-lucide="save"></i>
+            <span>Apply Keys & Refresh Connections</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- BRIEF VIEWER MODAL -->
+  <div id="brief-modal" class="modal hidden">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h3 id="modal-company-title" class="modal-title-text">Company Name</h3>
+        <button class="modal-close" onclick="closeBriefModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button class="modal-tab-btn active" id="modal-tab-brief-btn" onclick="switchModalTab('brief')">Project Brief</button>
+          <button class="modal-tab-btn" id="modal-tab-profile-btn" onclick="switchModalTab('profile')">Client Details</button>
+        </div>
+        
+        <!-- Tab: Brief -->
+        <div id="modal-tab-brief" class="modal-tab-content active">
+          <textarea id="modal-brief-content" class="modal-brief-textarea" readonly></textarea>
+        </div>
+        
+        <!-- Tab: Profile -->
+        <div id="modal-tab-profile" class="modal-tab-content">
+          <div class="profile-details-grid">
+            <div class="profile-item"><strong>Client Name:</strong> <span id="p-client"></span></div>
+            <div class="profile-item"><strong>Project Type:</strong> <span id="p-type"></span></div>
+            <div class="profile-item"><strong>Email:</strong> <span id="p-email"></span></div>
+            <div class="profile-item"><strong>Phone:</strong> <span id="p-phone"></span></div>
+            <div class="profile-item"><strong>Budget:</strong> <span id="p-budget"></span></div>
+            <div class="profile-item"><strong>Timeline:</strong> <span id="p-timeline"></span></div>
+          </div>
+          <div class="profile-section-list">
+            <strong>Pain Points:</strong>
+            <ul id="p-pains" class="profile-list"></ul>
+          </div>
+          <div class="profile-section-list">
+            <strong>Core Requirements:</strong>
+            <ul id="p-reqs" class="profile-list"></ul>
+          </div>
+          <div class="profile-section-list">
+            <strong>Missing Information / Action Items:</strong>
+            <ul id="p-missing" class="profile-list"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn-secondary" onclick="copyModalBrief()">
+          <i data-lucide="copy"></i>
+          <span>Copy Brief Markdown</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucide Script -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Script -->
+  <script src="sample_transcripts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
