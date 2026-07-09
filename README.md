@@ -166,3 +166,12 @@ Clurto is community-driven. Check out our open-source templates and policy docs:
 - **[Contributing Guide](CONTRIBUTING.md)**: Setup, branch conventions, and PR requirements.
 - **[Security Policy](SECURITY.md)**: Instructions for reporting vulnerabilities safely.
 - **[MIT License](LICENSE)**: Permissive open source software licensing.
+
+---
+
+## 👤 Author & Affiliation
+
+**Author:** Lakshya Gupta (Techiral)  
+**Affiliation:** Independent Tech Researcher & Full-Stack Developer | [LinkedIn](https://www.linkedin.com/in/techiral) | [GitHub](https://github.com/lakshyabuilds)  
+**Socials:** [Instagram](https://www.instagram.com/lakshya.build) | [YouTube (@techiral)](https://www.youtube.com/@techiral)  
+**Live Application:** [clurto.vercel.app](https://clurto.vercel.app/)
