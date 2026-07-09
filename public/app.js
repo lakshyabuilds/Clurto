@@ -25,6 +25,12 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCRMTable();
   renderRecentDashboard();
   updateIntegrationDots();
+  
+  // Bind auto-save to settings inputs on input stroke
+  document.querySelectorAll(".setting-input").forEach(input => {
+    input.addEventListener("input", saveSettingsSilent);
+  });
+  
   lucide.createIcons();
 });
 
@@ -93,6 +99,19 @@ function saveSettings() {
     status.style.color = "var(--text-muted)";
   }, 3000);
 
+  updateIntegrationDots();
+}
+
+function saveSettingsSilent() {
+  state.settings = {
+    nvidiaKey: document.getElementById("settings-nvidia-key").value.trim(),
+    notionToken: document.getElementById("settings-notion-token").value.trim(),
+    notionDbId: document.getElementById("settings-notion-db").value.trim(),
+    airtableToken: document.getElementById("settings-airtable-token").value.trim(),
+    airtableBaseId: document.getElementById("settings-airtable-base").value.trim(),
+    airtableTableName: document.getElementById("settings-airtable-table").value.trim()
+  };
+  localStorage.setItem("clurto_settings", JSON.stringify(state.settings));
   updateIntegrationDots();
 }
 
@@ -268,7 +287,14 @@ CRITICAL: Do NOT wrap the JSON in markdown code blocks like \`\`\`json. Output O
     });
 
     if (!parseResponse.ok) {
-      throw new Error(`Parsing Agent failed: ${parseResponse.statusText}`);
+      let errMsg = parseResponse.statusText;
+      try {
+        const errJson = await parseResponse.json();
+        if (errJson && errJson.message) {
+          errMsg = errJson.message;
+        }
+      } catch (e) {}
+      throw new Error(`Parsing Agent failed: ${errMsg}`);
     }
 
     const parseData = await parseResponse.json();
@@ -328,7 +354,14 @@ Create a highly detailed, professional brief. Use standard Markdown headings. In
     });
 
     if (!briefResponse.ok) {
-      throw new Error(`Strategy Agent failed: ${briefResponse.statusText}`);
+      let errMsg = briefResponse.statusText;
+      try {
+        const errJson = await briefResponse.json();
+        if (errJson && errJson.message) {
+          errMsg = errJson.message;
+        }
+      } catch (e) {}
+      throw new Error(`Strategy Agent failed: ${errMsg}`);
     }
 
     const briefData = await briefResponse.json();
